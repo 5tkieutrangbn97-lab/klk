@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="vi" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alkali Metals Experiment</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    @keyframes bubble-rise {
+      0% { transform: translateY(0) scale(1); opacity: 0.8; }
+      50% { opacity: 0.6; }
+      100% { transform: translateY(-80px) scale(0.3); opacity: 0; }
+    }
+    @keyframes liquid-wave {
+      0%, 100% { transform: translateX(-2px) skewX(-1deg); }
+      50% { transform: translateX(2px) skewX(1deg); }
+    }
+    @keyframes metal-drop {
+      0% { transform: translateY(-40px) scale(0.5); opacity: 0; }
+      60% { transform: translateY(5px) scale(1.1); opacity: 1; }
+      100% { transform: translateY(0) scale(1); opacity: 1; }
+    }
+    @keyframes fizz {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0.4); }
+      50% { transform: scale(1.05); box-shadow: 0 0 12px 4px rgba(255,200,50,0.3); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,255,255,0); }
+    }
+    @keyframes explosion-ring {
+      0% { transform: scale(0.2); opacity: 1; }
+      100% { transform: scale(3); opacity: 0; }
+    }
+    @keyframes explosion-flash {
+      0% { opacity: 1; }
+      100% { opacity: 0; }
+    }
+    @keyframes spark {
+      0% { transform: translate(0,0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--sx), var(--sy)) scale(0); opacity: 0; }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      10%, 30%, 50%, 70%, 90% { transform: translateX(-3px); }
+      20%, 40%, 60%, 80% { transform: translateX(3px); }
+    }
+    @keyframes pp-color {
+      0%, 100% { background-color: rgba(236, 72, 153, 0.35); }
+      50% { background-color: rgba(236, 72, 153, 0.5); }
+    }
+    @keyframes pour-water {
+      0% { height: 0; opacity: 0; }
+      20% { opacity: 1; }
+      100% { height: 55%; opacity: 1; }
+    }
+    @keyframes float-up {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-3px); }
+    }
+    @keyframes gentle-glow {
+      0%, 100% { filter: brightness(1); }
+      50% { filter: brightness(1.15); }
+    }
+    @keyframes stagger-in {
+      0% { transform: translateY(20px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    .bubble-anim {
+      animation: bubble-rise linear infinite;
+    }
+    .liquid-wave {
+      animation: liquid-wave 2s ease-in-out infinite;
+    }
+    .metal-drop {
+      animation: metal-drop 0.5s ease-out forwards;
+    }
+    .fizz-anim {
+      animation: fizz 0.6s ease-in-out infinite;
+    }
+    .shake-anim {
+      animation: shake 0.4s ease-in-out;
+    }
+    .pp-pulse {
+      animation: pp-color 2s ease-in-out infinite;
+    }
+    .pour-anim {
+      animation: pour-water 0.8s ease-out forwards;
+    }
+    .float-anim {
+      animation: float-up 3s ease-in-out infinite;
+    }
+    .glow-anim {
+      animation: gentle-glow 2s ease-in-out infinite;
+    }
+    .stagger-in {
+      animation: stagger-in 0.5s ease-out forwards;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 3px; }
+    ::-webkit-scrollbar-thumb { background: rgba(100,140,200,0.4); border-radius: 3px; }
+
+    .tube-glass {
+      background: linear-gradient(90deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.15) 20%, rgba(255,255,255,0.05) 80%, rgba(255,255,255,0.12) 100%);
+      border: 1.5px solid rgba(180,210,255,0.25);
+      border-bottom: 3px solid rgba(180,210,255,0.35);
+      border-radius: 0 0 12px 12px;
+      backdrop-filter: blur(2px);
+    }
+    .metal-chip {
+      cursor: grab;
+      transition: all 0.2s;
+    }
+    .metal-chip:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+    .metal-chip:active {
+      cursor: grabbing;
+      transform: scale(0.95);
+    }
+    .metal-chip.disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+    .action-btn {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .action-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+    }
+    .action-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+    .action-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+    .observation-card {
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+    .tooltip-trigger:hover .tooltip-content {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .tooltip-content {
+      opacity: 0;
+      transform: translateY(4px);
+      transition: all 0.2s;
+      pointer-events: none;
+    }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full" style="margin:0; font-family:'Outfit',sans-serif;">
+  <div id="app-root" class="h-full w-full overflow-auto" style="background: linear-gradient(135deg, #0a0e27 0%, #131842 30%, #1a1f4e 60%, #0d1233 100%);">
+   <!-- Decorative background elements -->
+   <div style="position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:0;">
+    <div style="position:absolute;top:10%;left:5%;width:300px;height:300px;background:radial-gradient(circle,rgba(59,130,246,0.06) 0%,transparent 70%);border-radius:50%;"></div>
+    <div style="position:absolute;bottom:15%;right:10%;width:400px;height:400px;background:radial-gradient(circle,rgba(168,85,247,0.05) 0%,transparent 70%);border-radius:50%;"></div>
+    <div style="position:absolute;top:50%;left:50%;width:500px;height:500px;background:radial-gradient(circle,rgba(6,182,212,0.04) 0%,transparent 70%);border-radius:50%;transform:translate(-50%,-50%);"></div>
+   </div>
+   <div style="position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:24px 16px;">
+    <!-- Header -->
+    <header style="text-align:center;margin-bottom:28px;">
+     <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:8px;">
+      <div style="width:36px;height:36px;background:linear-gradient(135deg,#3b82f6,#8b5cf6);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+       <i data-lucide="flask-conical" style="width:20px;height:20px;color:white;"></i>
+      </div>
+      <h1 id="page-title" style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:800;background:linear-gradient(135deg,#60a5fa,#a78bfa,#38bdf8);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:-0.5px;">Alkali Metals Experiment</h1>
+     </div>
+     <p id="subtitle-text" style="color:rgba(148,163,184,0.8);font-size:14px;font-weight:300;letter-spacing:0.5px;">Reactions of alkali metals with water — Group IA</p>
+    </header><!-- Control Panel -->
+    <nav aria-label="Experiment controls" style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:24px;">
+     <button id="btn-water" class="action-btn" onclick="handleAddWater()" style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:12px;border:1px solid rgba(56,189,248,0.3);background:rgba(56,189,248,0.1);color:#7dd3fc;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;"> <i data-lucide="droplets" style="width:16px;height:16px;"></i> Add Water </button> <button id="btn-pp" class="action-btn" onclick="handleAddPP()" style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:12px;border:1px solid rgba(236,72,153,0.3);background:rgba(236,72,153,0.1);color:#f9a8d4;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;"> <i data-lucide="test-tube" style="width:16px;height:16px;"></i> Phenolphthalein </button> <button class="action-btn" onclick="handleReset()" style="display:inline-flex;align-items:center;gap:7px;padding:10px 18px;border-radius:12px;border:1px solid rgba(148,163,184,0.2);background:rgba(148,163,184,0.08);color:#94a3b8;font-family:'Outfit',sans-serif;font-size:13px;font-weight:600;cursor:pointer;"> <i data-lucide="rotate-ccw" style="width:16px;height:16px;"></i> Reset </button>
+    </nav><!-- Metal Chips -->
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:28px;" id="metal-chips">
+     <!-- Generated by JS -->
+    </div><!-- Test Tubes Area -->
+    <main aria-label="Test tubes" style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:32px;min-height:260px;" id="tubes-container">
+     <!-- Generated by JS -->
+    </main><!-- Observation Panel -->
+    <section aria-label="Observations" id="observations-panel" style="margin-bottom:24px;">
+     <!-- Generated by JS -->
+    </section><!-- Equation Panel -->
+    <section aria-label="Chemical equations" id="equations-panel" style="margin-bottom:24px;">
+     <!-- Generated by JS -->
+    </section><!-- Legend -->
+    <footer style="text-align:center;padding:16px 0;border-top:1px solid rgba(255,255,255,0.05);">
+     <div style="display:flex;flex-wrap:wrap;gap:16px;justify-content:center;font-size:11px;color:rgba(148,163,184,0.5);">
+      <span>🧪 Test tube</span> <span>💧 Water (H₂O)</span> <span style="color:rgba(236,72,153,0.6);">● Phenolphthalein</span> <span>⚡ Reaction</span>
+     </div>
+    </footer>
+   </div>
+  </div>
+  <script>
+    // ===== State =====
+    const ALKALI_METALS = [
+      { symbol: 'Li', name: 'Lithium', z: 3 },
+      { symbol: 'Na', name: 'Sodium', z: 11 },
+      { symbol: 'K', name: 'Potassium', z: 19 },
+      { symbol: 'Rb', name: 'Rubidium', z: 37 },
+      { symbol: 'Cs', name: 'Caesium', z: 55 },
+    ];
+
+    const METAL_COLORS = {
+      'Li': { bg: 'rgba(239,68,68,0.2)', border: 'rgba(239,68,68,0.5)', text: '#fca5a5', flame: '#dc2626' },
+      'Na': { bg: 'rgba(251,191,36,0.2)', border: 'rgba(251,191,36,0.5)', text: '#fde68a', flame: '#f59e0b' },
+      'K': { bg: 'rgba(168,85,247,0.2)', border: 'rgba(168,85,247,0.5)', text: '#d8b4fe', flame: '#a855f7' },
+      'Rb': { bg: 'rgba(236,72,153,0.2)', border: 'rgba(236,72,153,0.5)', text: '#f9a8d4', flame: '#ec4899' },
+      'Cs': { bg: 'rgba(59,130,246,0.2)', border: 'rgba(59,130,246,0.5)', text: '#93c5fd', flame: '#3b82f6' },
+    };
+
+    const REACTIONS = {
+      'Li': { intensity: 'low', speed: 'slow', observation: 'Li dissolves slowly, gentle fizzing, produces LiOH solution that turns phenolphthalein pink.', equation: '2Li + 2H₂O → 2LiOH + H₂↑' },
+      'Na': { intensity: 'medium', speed: 'moderate', observation: 'Na melts into a ball and skitters across the water surface, vigorous fizzing. Produces NaOH.', equation: '2Na + 2H₂O → 2NaOH + H₂↑' },
+      'K': { intensity: 'high', speed: 'fast', observation: 'K reacts vigorously with distinctive violet flame, intense fizzing. Produces KOH.', equation: '2K + 2H₂O → 2KOH + H₂↑' },
+      'Rb': { intensity: 'vigorous', speed: 'very fast', observation: 'Rb reacts explosively, releases tremendous energy with crimson-red flame. Produces RbOH. ⚠️ EXTREMELY DANGEROUS!', equation: '2Rb + 2H₂O → 2RbOH + H₂↑' },
+      'Cs': { intensity: 'vigorous', speed: 'instant', observation: 'Cs ignites explosively on contact with water! Produces brilliant blue-green flame. ⚠️ MOST DANGEROUS!', equation: '2Cs + 2H₂O → 2CsOH + H₂↑' },
+    };
+
+    let tubes = Array.from({ length: 5 }, (_, i) => ({
+      id: i,
+      hasWater: false,
+      metal: null,
+      hasPP: false,
+      isExploded: false,
+      reacting: false,
+    }));
+
+    let nextWaterTarget = 0;
+    let nextPPTarget = 0;
+    let usedMetals = new Set();
+
+    // ===== Rendering =====
+    function getReactionIntensity(metal) {
+      if (!metal) return 'none';
+      return REACTIONS[metal]?.intensity || 'none';
+    }
+
+    function renderMetalChips() {
+      const container = document.getElementById('metal-chips');
+      container.innerHTML = '';
+      ALKALI_METALS.forEach((m, i) => {
+        const c = METAL_COLORS[m.symbol];
+        const used = usedMetals.has(m.symbol);
+        const tubeReady = tubes[i].hasWater && !tubes[i].metal && !tubes[i].isExploded;
+        const chip = document.createElement('button');
+        chip.className = 'metal-chip' + (used || !tubeReady ? ' disabled' : '');
+        chip.setAttribute('aria-label', `Thêm ${m.name} vào ống ${i+1}`);
+        chip.style.cssText = `display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid ${used ? 'rgba(100,116,139,0.2)' : c.border};background:${used ? 'rgba(100,116,139,0.05)' : c.bg};color:${used ? '#475569' : c.text};font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:700;`;
+        chip.innerHTML = `<span style="font-size:16px;font-weight:900;">${m.symbol}</span><span style="font-size:11px;font-weight:400;opacity:0.7;">${m.name}</span>`;
+        if (!used && tubeReady) {
+          chip.onclick = () => handleAddMetal(m.symbol, i);
+        }
+        container.appendChild(chip);
+      });
+    }
+
+    function createBubbles(container, intensity) {
+      const counts = { low: 4, medium: 10, high: 20, vigorous: 35 };
+      const count = counts[intensity] || 0;
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement('div');
+        const size = Math.random() * 4 + 2;
+        b.style.cssText = `position:absolute;background:rgba(255,255,255,0.6);border-radius:50%;width:${size}px;height:${size}px;left:${Math.random()*70+15}%;bottom:5%;animation:bubble-rise ${Math.random()*1+0.6}s linear infinite;animation-delay:${Math.random()*1.5}s;pointer-events:none;`;
+        container.appendChild(b);
+      }
+    }
+
+    function createExplosion(tubeEl) {
+      const ex = document.createElement('div');
+      ex.style.cssText = 'position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none;';
+      // Rings
+      for (let i = 0; i < 3; i++) {
+        const ring = document.createElement('div');
+        ring.style.cssText = `position:absolute;width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,rgba(251,191,36,0.8),rgba(239,68,68,0.4),transparent);animation:explosion-ring ${0.6+i*0.2}s ease-out forwards;animation-delay:${i*0.1}s;`;
+        ex.appendChild(ring);
+      }
+      // Flash
+      const flash = document.createElement('div');
+      flash.style.cssText = 'position:absolute;inset:-20px;background:rgba(255,200,50,0.5);animation:explosion-flash 0.8s ease-out forwards;border-radius:8px;';
+      ex.appendChild(flash);
+      // Sparks
+      for (let i = 0; i < 12; i++) {
+        const sp = document.createElement('div');
+        const angle = (i / 12) * Math.PI * 2;
+        const dist = 40 + Math.random() * 30;
+        sp.style.cssText = `position:absolute;width:4px;height:4px;background:${['#fbbf24','#ef4444','#f97316','#ffffff'][i%4]};border-radius:50%;left:50%;top:50%;--sx:${Math.cos(angle)*dist}px;--sy:${Math.sin(angle)*dist}px;animation:spark 0.6s ease-out forwards;animation-delay:${Math.random()*0.2}s;`;
+        ex.appendChild(sp);
+      }
+      // Text
+      const txt = document.createElement('div');
+      txt.style.cssText = 'position:relative;z-index:5;font-family:"JetBrains Mono",monospace;font-size:18px;font-weight:900;color:#dc2626;text-shadow:0 0 10px rgba(239,68,68,0.8);animation:float-up 1s ease-out;';
+      txt.textContent = '💥 BÙM!';
+      ex.appendChild(txt);
+      tubeEl.appendChild(ex);
+      // Shake
+      tubeEl.classList.add('shake-anim');
+      setTimeout(() => tubeEl.classList.remove('shake-anim'), 500);
+    }
+
+    function renderTubes() {
+      const container = document.getElementById('tubes-container');
+      container.innerHTML = '';
+      tubes.forEach((tube, i) => {
+        const metal = tube.metal;
+        const mc = metal ? METAL_COLORS[metal] : null;
+        const reacting = tube.hasWater && tube.metal && !tube.isExploded;
+        const intensity = reacting ? getReactionIntensity(metal) : 'none';
+        const isPPActive = tube.hasPP && reacting;
+
+        const wrapper = document.createElement('div');
+        wrapper.className = 'stagger-in';
+        wrapper.style.cssText = `display:flex;flex-direction:column;align-items:center;gap:8px;animation-delay:${i*0.08}s;`;
+        wrapper.id = `tube-wrapper-${i}`;
+
+        // Label
+        const label = document.createElement('div');
+        label.style.cssText = 'font-family:"JetBrains Mono",monospace;font-size:11px;color:rgba(148,163,184,0.6);font-weight:600;letter-spacing:1px;';
+        label.textContent = `#${i + 1}`;
+        wrapper.appendChild(label);
+
+        // Tube container
+        const tubeEl = document.createElement('div');
+        tubeEl.style.cssText = 'position:relative;width:64px;height:200px;';
+        tubeEl.id = `tube-${i}`;
+
+        // Glass
+        const glass = document.createElement('div');
+        glass.className = 'tube-glass';
+        glass.style.cssText += ';position:absolute;inset:0;border-top:none;overflow:hidden;';
+
+        // Water
+        if (tube.hasWater) {
+          const water = document.createElement('div');
+          let waterColor = 'linear-gradient(180deg, rgba(56,189,248,0.25) 0%, rgba(37,99,235,0.4) 100%)';
+          if (isPPActive) {
+            waterColor = 'linear-gradient(180deg, rgba(236,72,153,0.3) 0%, rgba(219,39,119,0.5) 100%)';
+          }
+          if (tube.isExploded) {
+            waterColor = 'linear-gradient(180deg, rgba(100,116,139,0.2) 0%, rgba(71,85,105,0.3) 100%)';
+          }
+          water.className = 'liquid-wave' + (tube.hasWater && !tube.metal ? ' pour-anim' : '');
+          water.style.cssText = `position:absolute;bottom:0;left:0;right:0;height:55%;background:${waterColor};border-radius:0 0 10px 10px;transition:background 0.8s;`;
+
+          // Bubbles
+          if (reacting && intensity !== 'none') {
+            createBubbles(water, intensity);
+          }
+
+          glass.appendChild(water);
+        }
+
+        // Metal piece
+        if (tube.metal && !tube.isExploded) {
+          const metalEl = document.createElement('div');
+          metalEl.className = 'metal-drop' + (reacting ? ' fizz-anim' : '');
+          const metalY = tube.hasWater ? '52%' : '75%';
+          metalEl.style.cssText = `position:absolute;left:50%;top:${metalY};transform:translateX(-50%);width:16px;height:16px;border-radius:50%;background:${mc.bg};border:2px solid ${mc.border};z-index:5;display:flex;align-items:center;justify-content:center;`;
+          if (reacting && (intensity === 'high' || intensity === 'vigorous')) {
+            metalEl.style.boxShadow = `0 0 12px ${mc.flame}80`;
+          }
+          const metalLabel = document.createElement('span');
+          metalLabel.style.cssText = `font-family:'JetBrains Mono',monospace;font-size:7px;font-weight:900;color:${mc.text};`;
+          metalLabel.textContent = metal;
+          metalEl.appendChild(metalLabel);
+          glass.appendChild(metalEl);
+        }
+
+        // PP indicator dot
+        if (tube.hasPP && !tube.isExploded) {
+          const ppDot = document.createElement('div');
+          ppDot.className = isPPActive ? 'pp-pulse' : '';
+          ppDot.style.cssText = `position:absolute;top:8px;right:6px;width:8px;height:8px;border-radius:50%;background:${isPPActive ? 'rgba(236,72,153,0.7)' : 'rgba(236,72,153,0.25)'};z-index:6;transition:background 0.5s;`;
+          glass.appendChild(ppDot);
+        }
+
+        tubeEl.appendChild(glass);
+
+        // Glow under tube when reacting
+        if (reacting && mc) {
+          const glow = document.createElement('div');
+          glow.className = 'glow-anim';
+          glow.style.cssText = `position:absolute;bottom:-8px;left:50%;transform:translateX(-50%);width:50px;height:16px;background:radial-gradient(ellipse,${mc.flame}40,transparent);border-radius:50%;`;
+          tubeEl.appendChild(glow);
+        }
+
+        // Explosion
+        if (tube.isExploded) {
+          createExplosion(tubeEl);
+          // Cracked glass effect
+          glass.style.borderColor = 'rgba(239,68,68,0.4)';
+          glass.style.background = 'rgba(239,68,68,0.05)';
+        }
+
+        wrapper.appendChild(tubeEl);
+
+        // Metal name under tube
+        const metalName = document.createElement('div');
+        metalName.style.cssText = `font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700;height:20px;color:${metal ? (mc ? mc.text : 'rgba(148,163,184,0.5)') : 'rgba(148,163,184,0.3)'};transition:color 0.3s;`;
+        metalName.textContent = metal ? ALKALI_METALS.find(am => am.symbol === metal)?.name || metal : '—';
+        wrapper.appendChild(metalName);
+
+        container.appendChild(wrapper);
+      });
+    }
+
+    function renderObservations() {
+      const panel = document.getElementById('observations-panel');
+      const activeTubes = tubes.filter(t => t.metal && t.hasWater);
+      if (activeTubes.length === 0) {
+        panel.innerHTML = '';
+        return;
+      }
+      let html = `<div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;"><i data-lucide="zap" style="width:18px;height:18px;color:#fbbf24;"></i><h2 style="font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:700;color:#e2e8f0;">Observations</h2></div>`;
+      html += '<div style="display:flex;flex-direction:column;gap:10px;">';
+      // Only show observation for the MOST RECENT reaction
+      const lastActiveTube = activeTubes[activeTubes.length - 1];
+      if (lastActiveTube) {
+        const t = lastActiveTube;
+        const r = REACTIONS[t.metal];
+        const mc = METAL_COLORS[t.metal];
+        const isExplosive = t.metal === 'Rb' || t.metal === 'Cs';
+        html += `<div class="observation-card" style="padding:14px 16px;border-radius:12px;background:${mc.bg};border-left:3px solid ${mc.border};">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
+            <span style="font-family:'JetBrains Mono',monospace;font-size:15px;font-weight:900;color:${mc.text};">${t.metal}</span>
+            <span style="font-size:11px;color:rgba(148,163,184,0.6);">Speed: ${r.speed}</span>
+            ${isExplosive ? '<span style="display:inline-flex;align-items:center;gap:3px;font-size:10px;color:#fbbf24;background:rgba(251,191,36,0.15);padding:2px 8px;border-radius:6px;"><i data-lucide="alert-triangle" style="width:10px;height:10px;"></i>Dangerous</span>' : ''}
+          </div>
+          <p style="font-size:13px;color:rgba(226,232,240,0.8);line-height:1.5;margin:0 0 8px 0;">${r.observation}</p>
+          <div style="font-family:'JetBrains Mono',monospace;font-size:12px;color:${mc.text};background:rgba(0,0,0,0.2);padding:6px 10px;border-radius:6px;display:inline-block;">${r.equation}</div>
+          ${t.isExploded ? '<div style="margin-top:8px;font-size:12px;color:#ef4444;font-weight:600;">💥 Test tube exploded!</div>' : ''}
+          ${t.hasPP && !t.isExploded ? '<div style="margin-top:6px;font-size:11px;color:#f9a8d4;">Phenolphthalein turned pink → Alkaline solution (OH⁻)</div>' : ''}
+        </div>`;
+      }
+      html += '</div>';
+      panel.innerHTML = html;
+      lucide.createIcons();
+    }
+
+    function renderAll() {
+      renderMetalChips();
+      renderTubes();
+      renderObservations();
+      updateButtonStates();
+      lucide.createIcons();
+    }
+
+    function updateButtonStates() {
+      const waterBtn = document.getElementById('btn-water');
+      const ppBtn = document.getElementById('btn-pp');
+      waterBtn.disabled = nextWaterTarget >= 5;
+      ppBtn.disabled = nextPPTarget >= 5;
+      if (nextWaterTarget >= 5) waterBtn.style.opacity = '0.4';
+      else waterBtn.style.opacity = '1';
+      if (nextPPTarget >= 5) ppBtn.style.opacity = '0.4';
+      else ppBtn.style.opacity = '1';
+    }
+
+    // ===== Handlers =====
+    function handleAddWater() {
+      if (nextWaterTarget >= 5) return;
+      tubes[nextWaterTarget].hasWater = true;
+      nextWaterTarget++;
+      renderAll();
+    }
+
+    function handleAddPP() {
+      if (nextPPTarget >= 5) return;
+      tubes[nextPPTarget].hasPP = true;
+      nextPPTarget++;
+      renderAll();
+    }
+
+    function handleAddMetal(symbol, index) {
+      if (usedMetals.has(symbol)) return;
+      if (!tubes[index].hasWater || tubes[index].metal) return;
+      tubes[index].metal = symbol;
+      tubes[index].reacting = true;
+      usedMetals.add(symbol);
+      renderAll();
+
+      // Delayed explosion for Rb and Cs
+      if (symbol === 'Rb' || symbol === 'Cs') {
+        setTimeout(() => {
+          tubes[index].isExploded = true;
+          renderAll();
+        }, symbol === 'Cs' ? 400 : 700);
+      }
+    }
+
+    function handleReset() {
+      tubes = Array.from({ length: 5 }, (_, i) => ({
+        id: i,
+        hasWater: false,
+        metal: null,
+        hasPP: false,
+        isExploded: false,
+        reacting: false,
+      }));
+      nextWaterTarget = 0;
+      nextPPTarget = 0;
+      usedMetals.clear();
+      renderAll();
+    }
+
+    // ===== Element SDK =====
+    const defaultConfig = {
+      page_title: 'Alkali Metals Experiment',
+      subtitle_text: 'Reactions of alkali metals with water — Group IA',
+      background_color: '#0a0e27',
+      surface_color: '#131842',
+      text_color: '#e2e8f0',
+      accent_color: '#3b82f6',
+      secondary_accent: '#a78bfa',
+      font_family: 'Outfit',
+    };
+
+    function applyConfig(config) {
+      const title = document.getElementById('page-title');
+      const subtitle = document.getElementById('subtitle-text');
+      if (title) title.textContent = config.page_title || defaultConfig.page_title;
+      if (subtitle) subtitle.textContent = config.subtitle_text || defaultConfig.subtitle_text;
+
+      const root = document.getElementById('app-root');
+      const bg = config.background_color || defaultConfig.background_color;
+      const surface = config.surface_color || defaultConfig.surface_color;
+      if (root) {
+        root.style.background = `linear-gradient(135deg, ${bg} 0%, ${surface} 30%, ${bg} 100%)`;
+      }
+
+      const textColor = config.text_color || defaultConfig.text_color;
+      document.querySelectorAll('h1,h2,p,span,div').forEach(el => {
+        if (el.id === 'page-title') return;
+      });
+
+      const font = config.font_family || defaultConfig.font_family;
+      document.body.style.fontFamily = `'${font}', 'Outfit', sans-serif`;
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig: defaultConfig,
+        onConfigChange: async (config) => {
+          applyConfig(config);
+        },
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); }
+            },
+            {
+              get: () => config.surface_color || defaultConfig.surface_color,
+              set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (v) => { config.accent_color = v; window.elementSdk.setConfig({ accent_color: v }); }
+            },
+            {
+              get: () => config.secondary_accent || defaultConfig.secondary_accent,
+              set: (v) => { config.secondary_accent = v; window.elementSdk.setConfig({ secondary_accent: v }); }
+            },
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+          },
+          fontSizeable: undefined,
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ['page_title', config.page_title || defaultConfig.page_title],
+          ['subtitle_text', config.subtitle_text || defaultConfig.subtitle_text],
+        ]),
+      });
+    }
+
+    // ===== Init =====
+    applyConfig(defaultConfig);
+    renderAll();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9dc4844ce3763d96',t:'MTc3MzUwNDI5NC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
